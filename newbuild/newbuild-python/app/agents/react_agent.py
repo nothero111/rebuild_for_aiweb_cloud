@@ -4,6 +4,7 @@ from app.core.provider_base import LLMProvider, LLMMessage, LLMStreamChunk
 from app.core.schemas import AgentChatRequest, AgentChatResponse, ToolUsed
 from app.core.tool_base import ToolContext
 from app.core.tool_registry import ToolRegistry
+import json
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,7 @@ class ReActAgent:
                     yield {"event": "content", "data": chunk.content_delta}
                 if chunk.tool_call_deltas:
                     for tc_delta in chunk.tool_call_deltas:
+                        # idx是工具调用的序号
                         idx = tc_delta.get("index", 0)
                         if idx not in accumulated_tool_calls:
                             accumulated_tool_calls[idx] = {"id": "", "name": "", "arguments": ""}
@@ -122,7 +124,6 @@ class ReActAgent:
             tool_call_list = [accumulated_tool_calls[k] for k in sorted(accumulated_tool_calls)]
             for tc in tool_call_list:
                 yield {"event": "tool_call", "data": {"tool": tc["name"], "args": tc["arguments"]}}
-                import json
                 args = json.loads(tc["arguments"]) if tc["arguments"] else {}
                 result = await self._invoke_tool(tc["name"], args, context)
                 tools_used.append(ToolUsed(tool=tc["name"], input=args, output=result.output[:500]))

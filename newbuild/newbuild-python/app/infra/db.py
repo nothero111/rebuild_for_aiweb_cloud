@@ -32,4 +32,6 @@ async def get_conn():
     if _pool is None:
         raise RuntimeError("数据库连接池未初始化，请先调用 init_pool()")
     async with _pool.connection() as conn:
+        # 这里的 conn 是一个从 PostgreSQL 异步连接池里借出来的 
+        # psycopg.AsyncConnection 对象（psycopg v3 的异步连接对象）。
         yield conn

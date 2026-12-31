@@ -9,6 +9,8 @@ from app.tools.graph_update import GraphKnowledgeUpdateTool
 from app.tools.sentiment import SentimentTool
 from app.providers.openai_provider import OpenAIProvider
 from app.routers import ai, agent
+from app.agents.react_agent import ReActAgent
+
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -36,5 +38,4 @@ _agent = None
 @app.on_event("startup")
 async def _init_agent():
     global _agent
-    from app.agents.react_agent import ReActAgent
     _agent = ReActAgent(provider=OpenAIProvider(), registry=get_registry())
