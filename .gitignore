@@ -1,2 +1,52 @@
-aiweb-cloud/
-.env/
+# ================= Python =================
+# 虚拟环境
+venv/
+.venv/
+env/
+ENV/
+
+# Python 缓存和构建产物
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ================= 环境变量/密钥 =================
+# 本地环境变量文件，绝对不要提交
+.env
+.env.local
+.env.*.local
+
+# 但示例文件要提交
+!.env.example
+
+# ================= IDE / 编辑器 =================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ================= 系统文件 =================
+.DS_Store
+Thumbs.db
+
+# ================= Java / Maven =================
+# 如果 aiweb-cloud 或 newbuild 是 Maven 项目
+target/
+*.class
+*.log
+
+# ================= 日志与本地数据 =================
+logs/
+*.log
+*.sqlite3
+db.sqlite3
