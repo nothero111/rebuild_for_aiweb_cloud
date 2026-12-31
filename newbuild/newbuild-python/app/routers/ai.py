@@ -45,6 +45,7 @@ def _build_extra_headers(provider: str, config: dict | None) -> dict[str, str]:
             headers.setdefault("X-OpenRouter-Title", str(title))
     return headers
 
+# 下面的 response_model=AiChatResponse表示返回的响应模型为AiChatResponse
 @router.post("/ai/chat", response_model=AiChatResponse)
 async def ai_chat(request: AiChatRequest):
     config = request.config or {}
