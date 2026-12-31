@@ -14,15 +14,16 @@ from app.routers import ai, agent
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-_agent: ReActAgent | None = None
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global _agent
+
     settings = get_settings()
     logger.info("启动 %s", settings.app_name)
 
-    init_pool()
+    # 暂时先不连接数据库
+    # init_pool()
 
     registry = get_registry()
     registry.register_all([
@@ -31,19 +32,17 @@ async def lifespan(app: FastAPI):
         SentimentTool(),
     ])
     logger.info("已注册工具: %s", registry.names())
-
-    _agent = ReActAgent(provider=OpenAIProvider(), registry=registry)
+    # 把agent挂载到app.state.agent
+    app.state.agent = ReActAgent(provider=OpenAIProvider(), registry=registry)
     logger.info("ReActAgent 已初始化")
 
     yield
+    # 关闭agent
+    app.state.agent = None
 
-    _agent = None
-    close_pool()
+    # close_pool()
     logger.info("已关闭")
 
 app = FastAPI(title="newbuild-python", version="1.0.0", lifespan=lifespan)
 app.include_router(ai.router)
 app.include_router(agent.router)
-
-def get_agent() -> ReActAgent | None:
-    return _agent

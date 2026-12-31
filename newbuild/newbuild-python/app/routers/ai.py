@@ -25,6 +25,7 @@ class AiChatResponse(BaseModel):
     data: str = ""
 
 def _build_messages(request: AiChatRequest) -> list[dict]:
+    logger.info("build messages from request: %s", request.messages)
     if request.messages:
         return list(request.messages)
     msgs: list[dict] = []

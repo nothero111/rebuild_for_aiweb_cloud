@@ -2,7 +2,7 @@ import json
 import logging
 from typing import Any, AsyncIterator
 from openai import AsyncOpenAI
-import httpx
+
 from app.core.provider_base import LLMProvider, LLMMessage, LLMResponse, LLMStreamChunk
 
 logger = logging.getLogger(__name__)
@@ -11,7 +11,7 @@ class OpenAIProvider(LLMProvider):
     """OpenAI 兼容供应商实现，覆盖 openai/zhipu/deepseek/openrouter 等"""
 
     def __init__(self, timeout: float = 60.0):
-        self._timeout = httpx.Timeout(timeout, connect=5.0)
+        self._timeout = timeout
 
     def _build_client(self, api_key: str, base_url: str, extra_headers: dict | None = None) -> AsyncOpenAI:
         return AsyncOpenAI(api_key=api_key, base_url=base_url, default_headers=extra_headers or None, timeout=self._timeout)

@@ -165,12 +165,29 @@ class ReActAgent:
         return messages + [LLMMessage(role="system", content=extra)]
 
     def _build_extra(self, request: AgentChatRequest) -> dict:
-        extra: dict = {}
+        extra: dict = {
+            "api_key": request.api_key,
+            "base_url": request.api_endpoint,
+        }
+        config = request.config or {}
+        provider = request.provider
+        extra_headers = {}
+        if provider == "openrouter":
+            referer = config.get("http_referer") or config.get("site_url")
+            title = config.get("x_openrouter_title") or config.get("app_name")
+            if referer:
+                extra_headers["HTTP-Referer"] = str(referer)
+            if title:
+                extra_headers["X-OpenRouter-Title"] = str(title)
+        extra_headers.update(config.get("extra_headers") or {})
+        if extra_headers:
+            extra["extra_headers"] = extra_headers
         if request.enable_thinking:
             extra["enable_thinking"] = True
         return extra
 
     async def _invoke_tool(self, name: str, args: dict, context: ToolContext):
+        """调用工具"""
         tool = self._registry.get(name)
         if not tool:
             return _ErrorResult(f"未知工具: {name}")
